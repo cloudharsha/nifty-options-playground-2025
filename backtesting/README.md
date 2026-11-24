@@ -40,6 +40,10 @@ rather than the exploration.
 | [Human-Compatible](docs/results/combined-human.md) | 15-minute checks and GTT orders instead of constant monitoring | 3 |
 | [Expiry-Day Short Premium](docs/results/expiry-day-short-premium.md) | Straddle vs strangles sold on expiry day, per-leg stop swept 50-100%, plus a premium-band variant | 11 |
 | [Directional Intraday](docs/results/directional-intraday.md) | Gap fade/follow, opening range, previous-day levels — signal on spot vs the same signal as a long option | 4 |
+| [Short Strangle 800](docs/results/short-strangle-800.md) | Daily 09:45 strangle 800 pts OTM, 2× per-leg stop, out at 15:15 — slippage sweep | 3 |
+| [Call Ladder 1×3×2](docs/results/call-ladder-132.md) | Weekly +1/−3/+2 CE at ATM+200/400/600, 4 sessions before expiry, ±Rs 1,000 exit, holiday-week fallback | 3 |
+| [Fibonacci Spot](docs/results/fibonacci-spot.md) | Fib retracement entries on first-hour and previous-day swings, 72-combo stop/target grid, NIFTY points only | 4 |
+| [Futures + Options Hybrids](docs/results/futures-options-hybrid.md) | Synthetic future with protective put, covered call/collar, and Supertrend with option hedge | 3 |
 | [Heads & Tails](docs/results/heads-tails.md) | Random-entry controls | 3 |
 | [Directional & Signal Studies](docs/results/directional-studies.md) | Underlying-only signal tests | 9 |
 
@@ -51,6 +55,9 @@ CAGR are not comparable numbers.
 | Strategy | Net P/L | CAGR | Max DD |
 |---|---:|---:|---:|
 | [Heads & Tails random-entry control](docs/results/heads-tails.md) | Rs 9,73,379 | 17.38% | Rs 4,81,637 |
+| [Short strangle 800 pts, 2× SL, 0.5 pt slippage](docs/results/short-strangle-800.md) | −Rs 2,41,311 | −22.33% | Rs 2,41,311 |
+| [Call ladder 1×3×2, ±Rs 1,000, Rs 1L base](docs/results/call-ladder-132.md) | −Rs 73,547 | −18.81% | Rs 74,258 |
+| [Supertrend (10,3) synthetic future, unhedged, Rs 2.5L base](docs/results/futures-options-hybrid.md) | Rs 7,71,407 | 22.27% | Rs 3,76,469 |
 | [Adjusted straddle Sleeve A, margin 0.19](docs/results/adjusted-straddle-sleeve-a.md) | Rs 54,46,185 | 33.61% | Rs 2,17,933 |
 | [Adjusted straddle Sleeve A, margin 0.50](docs/results/adjusted-straddle-sleeve-a.md) | Rs 17,36,875 | 16.95% | Rs 77,100 |
 | [Adjusted straddle, held to expiry, 3-leg cap](docs/results/adjusted-straddle.md) | Rs 9,54,046 | 15.16% | Rs 41,725 |

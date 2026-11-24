@@ -35,6 +35,24 @@ Hold modes:
 Costs: Rs 30 per order per leg (Rs 30 sell + Rs 30 buy). 1 lot throughout,
 lot size resolved from the contract's expiry date.
 
+  --qty N              trade a fixed N quantity instead of 1 lot
+  --statutory-costs    add STT (sell side, by era), exchange, SEBI, stamp (buy
+                       side) and 18% GST on top of --brokerage-per-order
+  --expiry-day-contract same   intraday on expiry day trades the expiring
+                       contract (0 DTE) instead of next week's
+  --hedge-ratio R      at entry also BUY one OTM CE and one OTM PE as wings,
+                       held untouched until the exit. Wing target price is
+                       R x straddle premium, split across the pair
+                       (--hedge-basis pair) or per wing (--hedge-basis each).
+                       Adjustments look only at the short legs.
+  --index SENSEX       trade SENSEX options (100-pt strikes) instead of NIFTY;
+                       spot file and options dir switch with it
+  --expiry-days-only   intraday mode: trade only on the index's expiry days
+  --daily-stop-rs X    every check, mark the whole position (closed legs at
+                       their fills, open legs at this minute's price, both net
+                       of slippage, charges excluded); if it is <= -X, buy back
+                       every open leg at this minute's price and stop
+
 Output: backtesting/results/adjusted-straddle-half-add/
 """
 from __future__ import annotations
@@ -109,6 +127,10 @@ class Cycle:
     rolls_blocked: int = 0
     entry_offset: int = 0
     entry_balance: float = 0.0
+    hedge_ce: int = 0
+    hedge_pe: int = 0
+    hedge_cost: float = 0.0       # points paid for both wings at entry
+    hedge_points: float = 0.0     # wings' P/L in points, net of slippage
 
 
 # --------------------------------------------------------------------------- #
@@ -126,10 +148,13 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--expiry-type", choices=["weekly", "monthly"], default="weekly",
                    help="monthly = last expiry of each calendar month; "
                         "weekly = every expiry folder.")
-    p.add_argument("--spot-file", type=Path,
-                   default=repo_root / "nifty" / "NIFTY50_INDEX_5m_last_7y.csv")
-    p.add_argument("--options-dir", type=Path,
-                   default=repo_root / "NiftyOptions_2020_2026" / "Options")
+    p.add_argument("--index", choices=["NIFTY", "SENSEX"], default="NIFTY")
+    p.add_argument("--expiry-days-only", action="store_true",
+                   help="Intraday mode: trade only on expiry days")
+    p.add_argument("--spot-file", type=Path, default=None,
+                   help="Default: the 5-minute spot file for --index")
+    p.add_argument("--options-dir", type=Path, default=None,
+                   help="Default: the options dataset for --index")
     p.add_argument("--results-dir", type=Path,
                    default=repo_root / "backtesting" / "results" / "adjusted-straddle-half-add")
     p.add_argument("--start-date", default="2020-01-01")
@@ -177,9 +202,44 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--allow-stale-entry", action="store_true",
                    help="Enter on the last bar at or before entry time instead of "
                         "requiring an exact bar. Tests the bias from data-driven skips.")
+    p.add_argument("--qty", type=int, default=0,
+                   help="Fixed quantity per leg. 0 = one lot of the contract's lot size")
+    p.add_argument("--statutory-costs", action="store_true",
+                   help="Charge STT, exchange, SEBI, stamp and GST on every order, "
+                        "on top of the flat brokerage")
+    p.add_argument("--expiry-day-contract", choices=["next", "same"], default="next",
+                   help="Intraday on an expiry day: trade next week's contract (next) or "
+                        "the expiring one (same, 0 DTE)")
+    p.add_argument("--hedge-ratio", type=float, default=0.0,
+                   help="Buy OTM CE+PE wings priced at this fraction of the straddle "
+                        "premium. 0 = no hedge")
+    p.add_argument("--hedge-basis", choices=["pair", "each"], default="pair",
+                   help="pair: both wings together cost hedge-ratio x straddle; "
+                        "each: every wing costs hedge-ratio x straddle")
+    p.add_argument("--daily-stop-rs", type=float, default=0.0,
+                   help="Close everything once the cycle's mark-to-market loss reaches "
+                        "this many rupees. 0 = no stop")
     p.add_argument("--check-interval", type=int, default=1,
                    help="Minutes between adjustment checks")
-    return p.parse_args()
+    p.add_argument("--strangle-offset", type=int, default=0,
+                   help="Sell a strangle instead of a straddle: CE this many points above "
+                        "the centre strike, PE this many below. The balance search moves "
+                        "the centre. 0 = ATM straddle")
+    args = p.parse_args()
+    if args.spot_file is None:
+        args.spot_file = repo_root / "nifty" / (
+            "SENSEX_INDEX_5m_last_7y.csv" if args.index == "SENSEX" else "NIFTY50_INDEX_5m_last_7y.csv")
+    if args.options_dir is None:
+        args.options_dir = repo_root / (
+            "SensexOptions_2024_2026" if args.index == "SENSEX" else "NiftyOptions_2020_2026") / "Options"
+    global INDEX, STRIKE_STEP
+    INDEX = args.index
+    STRIKE_STEP = 100 if args.index == "SENSEX" else 50
+    return args
+
+
+INDEX = "NIFTY"
+STRIKE_STEP = 50
 
 
 def fmt(v: float) -> str:
@@ -195,9 +255,10 @@ def build_ts(day: str, hhmm: str) -> str:
 
 
 def round_to_50(price: float) -> int:
-    rem = price % 50
+    """Nearest strike. Named for NIFTY; uses the active index's strike step."""
+    rem = price % STRIKE_STEP
     base = int(price - rem)
-    return base if rem < 25 else base + 50
+    return base if rem < STRIKE_STEP / 2 else base + STRIKE_STEP
 
 
 def expiry_suffix(expiry_date: str) -> str:
@@ -205,7 +266,9 @@ def expiry_suffix(expiry_date: str) -> str:
 
 
 def get_lot_size(expiry_date: str) -> int:
-    """NSE NIFTY lot size active on the contract's expiry date."""
+    """NSE NIFTY lot size active on the contract's expiry date (SENSEX: 10)."""
+    if INDEX == "SENSEX":
+        return 10
     d = datetime.date.fromisoformat(expiry_date)
     if d <= datetime.date(2021, 10, 6):
         return 75
@@ -242,6 +305,10 @@ def output_tag(args: argparse.Namespace) -> str:
     runs that differ in any meaningful way can never overwrite each other.
     """
     tag = args.mode if args.add_strike_rule == "beyond-legs" else f"{args.mode}_otm"
+    if args.index != "NIFTY":
+        tag = f"{args.index.lower()}_{tag}"
+    if args.expiry_days_only:
+        tag = f"{tag}_expday"
     if args.expiry_type == "monthly":
         tag = f"{tag}_monthly"
     if args.max_hold_sessions:
@@ -262,7 +329,47 @@ def output_tag(args: argparse.Namespace) -> str:
         tag = f"{tag}_ci{args.check_interval}"
     if abs(args.half_trigger_ratio - 0.50) > 1e-9:
         tag = f"{tag}_trig{int(round(args.half_trigger_ratio * 100))}"
+    if args.expiry_day_contract == "same":
+        tag = f"{tag}_0dte"
+    if args.qty:
+        tag = f"{tag}_q{args.qty}"
+    if args.statutory_costs:
+        tag = f"{tag}_stat"
+    if args.slippage_per_order:
+        tag = f"{tag}_slip{args.slippage_per_order:g}"
+    if abs(args.brokerage_per_order - 30.0) > 1e-9:
+        tag = f"{tag}_brk{args.brokerage_per_order:g}"
+    if args.daily_stop_rs:
+        tag = f"{tag}_stop{args.daily_stop_rs / 1000:g}k"
+    if args.hedge_ratio:
+        tag = f"{tag}_hedge{int(round(args.hedge_ratio * 100))}{args.hedge_basis}"
+    if args.strangle_offset:
+        tag = f"{tag}_otm{args.strangle_offset}"
     return tag
+
+
+# STT on the SALE of an option, as a fraction of premium turnover.
+STT_ERAS: List[Tuple[datetime.date, float]] = [
+    (datetime.date(2023, 3, 31), 0.000500),
+    (datetime.date(2024, 9, 30), 0.000625),
+    (datetime.date(2026, 3, 31), 0.001000),
+    (datetime.date(9999, 12, 31), 0.001500),
+]
+EXCHANGE_RATE = 0.0003503
+SEBI_RATE = 0.000001
+STAMP_RATE = 0.00003
+GST_RATE = 0.18
+
+
+def statutory_cost(fill_price: float, qty: int, is_sell: bool, trade_date: str) -> float:
+    """Charges on one order excluding brokerage (GST on brokerage is added by the caller)."""
+    turnover = max(fill_price, 0.0) * qty
+    d = datetime.date.fromisoformat(trade_date)
+    stt = next(rate for cutoff, rate in STT_ERAS if d <= cutoff) * turnover if is_sell else 0.0
+    exchange = EXCHANGE_RATE * turnover
+    sebi = SEBI_RATE * turnover
+    stamp = 0.0 if is_sell else STAMP_RATE * turnover
+    return stt + exchange + sebi + stamp + GST_RATE * (exchange + sebi)
 
 
 def configure_logger(log_path: Path) -> logging.Logger:
@@ -342,7 +449,7 @@ def strike_index(options_dir: Path, expiry: str,
     if folder.is_dir():
         for f in folder.iterdir():
             parts = f.stem.split("_")
-            if len(parts) >= 3 and parts[0] == "NIFTY" and parts[2] in ("CE", "PE"):
+            if len(parts) >= 3 and parts[0] == INDEX and parts[2] in ("CE", "PE"):
                 try:
                     idx[parts[2]].append(int(parts[1]))
                 except ValueError:
@@ -367,7 +474,7 @@ class Engine:
         self.leg_data: Dict[int, ContractData] = {}
 
     def contract_for(self, expiry: str, side: str, strike: int) -> Optional[ContractData]:
-        path = self.args.options_dir / expiry / f"NIFTY_{strike}_{side}_{expiry_suffix(expiry)}.csv"
+        path = self.args.options_dir / expiry / f"{INDEX}_{strike}_{side}_{expiry_suffix(expiry)}.csv"
         return load_contract(path, self.contract_cache)
 
     def side_values(self, legs: List[Leg], ts: str) -> Optional[Tuple[float, float, int]]:
@@ -447,15 +554,15 @@ class Engine:
         need = 1.0 - a.balance_max_diff
         offsets = [0]
         for step in range(1, a.strike_search_steps + 1):
-            offsets.extend((-50 * step, 50 * step))
+            offsets.extend((-STRIKE_STEP * step, STRIKE_STEP * step))
 
         chosen = None            # (strike, ce_data, pe_data, ce_px, pe_px, balance)
         best_seen = None
         priceable = False
         for off in offsets:
             strike = atm + off
-            cd = self.contract_for(expiry, "CE", strike)
-            pd_ = self.contract_for(expiry, "PE", strike)
+            cd = self.contract_for(expiry, "CE", strike + a.strangle_offset)
+            pd_ = self.contract_for(expiry, "PE", strike - a.strangle_offset)
             if cd is None or pd_ is None:
                 continue
             cg, pg = price_at(cd, entry_ts), price_at(pd_, entry_ts)
@@ -497,11 +604,39 @@ class Engine:
         legs: List[Leg] = []
         next_id = 1
         for side, data, px in (("CE", ce_data, ce_px), ("PE", pe_data, pe_px)):
-            leg = Leg(next_id, side, atm, entry_ts, px, "INITIAL_ENTRY")
+            leg_strike = atm + a.strangle_offset if side == "CE" else atm - a.strangle_offset
+            leg = Leg(next_id, side, leg_strike, entry_ts, px, "INITIAL_ENTRY")
             self.leg_data[next_id] = data
             legs.append(leg)
             next_id += 1
         cycle.orders = 2
+
+        # ---- protective wings: bought once, held untouched to the exit ----
+        hedges: List[Tuple[str, int, ContractData, float]] = []
+        if a.hedge_ratio > 0:
+            per_wing = a.hedge_ratio * (ce_px + pe_px) * (0.5 if a.hedge_basis == "pair" else 1.0)
+            idx = strike_index(a.options_dir, expiry, self.strike_cache)
+            for side in ("CE", "PE"):
+                cands = [k for k in idx[side] if (k > atm + a.strangle_offset if side == "CE"
+                                                  else k < atm - a.strangle_offset)]
+                best = None
+                for k in cands:
+                    data = self.contract_for(expiry, side, k)
+                    got = price_at(data, entry_ts) if data is not None else None
+                    if got is None or got[1] or got[0] <= 0:
+                        continue
+                    if best is None or abs(got[0] - per_wing) < abs(best[3] - per_wing):
+                        best = (side, k, data, got[0])
+                if best is None:
+                    cycle.remarks += f" no {side} hedge;"
+                    continue
+                hedges.append(best)
+                cycle.orders += 1
+                cycle.hedge_cost += best[3]
+                if side == "CE":
+                    cycle.hedge_ce = best[1]
+                else:
+                    cycle.hedge_pe = best[1]
 
         # ---- monitor ----
         eval_ts_list: List[str] = []
@@ -521,7 +656,30 @@ class Engine:
         eval_ts_list = sorted({t for t in eval_ts_list
                                if t > entry_ts and t < final_ts})
 
+        qty = a.qty or lot
+        slip = a.slippage_per_order
         for ts in eval_ts_list:
+            if a.daily_stop_rs > 0:
+                marks = [price_at(self.leg_data[l.leg_id], ts) for l in legs]
+                if all(m is not None for m in marks):
+                    pts = sum((cl.entry_price - slip) - (cl.exit_price + slip)
+                              for cl in cycle.legs)
+                    pts += sum((l.entry_price - slip) - (m[0] + slip)
+                               for l, m in zip(legs, marks))
+                    for _, _, hdata, hpx in hedges:
+                        hm = price_at(hdata, ts)
+                        if hm is not None:
+                            pts += (hm[0] - slip) - (hpx + slip)
+                    if pts * qty <= -a.daily_stop_rs:
+                        for l, m in zip(legs, marks):
+                            cycle.legs.append(ClosedLeg(l.side, l.strike, l.entry_ts,
+                                                        l.entry_price, ts, m[0],
+                                                        l.entry_reason, "DAILY_STOP"))
+                            cycle.orders += 1
+                        legs = []
+                        cycle.remarks = f"daily stop at {ts[11:16]}"
+                        self.log.info("STOP %s ts=%s mtm=%s", entry_date, ts, fmt(pts * qty))
+                        break
             for _ in range(12):  # at most a few actions per minute
                 vals = self.side_values(legs, ts)
                 if vals is None:
@@ -634,11 +792,34 @@ class Engine:
                                         final_ts, px, leg.entry_reason, "FINAL_EXIT"))
             cycle.orders += 1
 
+        # wings close with everything else - at the stop if it fired, else at the exit
+        hedge_exit_ts = final_ts
+        if cycle.remarks.startswith("daily stop at"):
+            hedge_exit_ts = build_ts(exit_date, cycle.remarks[-5:])
+        hedge_fills: List[Tuple[float, float, str]] = []
+        for side, k, hdata, hpx in hedges:
+            got = price_at(hdata, hedge_exit_ts)
+            out_px = got[0] if got is not None else 0.0
+            hedge_fills.append((hpx, out_px, hedge_exit_ts))
+            cycle.orders += 1
+
         slip = self.args.slippage_per_order
+        qty = self.args.qty or lot
         for cl in cycle.legs:
             cycle.gross_points += (cl.entry_price - slip) - (cl.exit_price + slip)
-        cycle.gross_pnl = cycle.gross_points * lot
+        for in_px, out_px, _ in hedge_fills:
+            cycle.hedge_points += (out_px - slip) - (in_px + slip)
+        cycle.gross_points += cycle.hedge_points
+        cycle.gross_pnl = cycle.gross_points * qty
         cycle.costs = cycle.orders * self.args.brokerage_per_order
+        if self.args.statutory_costs:
+            cycle.costs += cycle.orders * self.args.brokerage_per_order * GST_RATE
+            for cl in cycle.legs:
+                cycle.costs += statutory_cost(cl.entry_price - slip, qty, True, cl.entry_ts[:10])
+                cycle.costs += statutory_cost(cl.exit_price + slip, qty, False, cl.exit_ts[:10])
+            for in_px, out_px, out_ts in hedge_fills:
+                cycle.costs += statutory_cost(in_px + slip, qty, False, entry_ts[:10])
+                cycle.costs += statutory_cost(out_px - slip, qty, True, out_ts[:10])
         cycle.net_pnl = cycle.gross_pnl - cycle.costs
         return cycle
 
@@ -646,11 +827,14 @@ class Engine:
 # --------------------------------------------------------------------------- #
 # cycle scheduling
 # --------------------------------------------------------------------------- #
-def build_intraday_cycles(days: List[str], expiries: List[str],
-                          expiry_set: Set[str]) -> List[Tuple[str, str, str, List[str]]]:
+def build_intraday_cycles(days: List[str], expiries: List[str], expiry_set: Set[str],
+                          same_day_expiry: bool = False, expiry_days_only: bool = False
+                          ) -> List[Tuple[str, str, str, List[str]]]:
     out = []
     for day in days:
-        if day in expiry_set:
+        if expiry_days_only and day not in expiry_set:
+            continue
+        if day in expiry_set and not same_day_expiry:
             exp = next((e for e in expiries if e > day), None)
         else:
             exp = next((e for e in expiries if e >= day), None)
@@ -751,14 +935,16 @@ def write_outputs(args: argparse.Namespace, cycles: List[Cycle], logger: logging
         w.writerow(["entry_date", "exit_date", "expiry", "atm", "lot_size", "traded",
                     "skip_reason", "remarks", "legs_traded", "adds", "unwinds", "orders",
                     "max_legs", "gross_points", "gross_pnl", "costs", "net_pnl", "stale_prices",
-                    "adds_blocked", "rolls", "rolls_blocked", "entry_offset", "entry_balance"])
+                    "adds_blocked", "rolls", "rolls_blocked", "entry_offset", "entry_balance",
+                    "hedge_ce", "hedge_pe", "hedge_cost", "hedge_points"])
         for c in cycles:
             w.writerow([c.entry_date, c.exit_date, c.expiry_date, c.atm_strike, c.lot_size,
                         "YES" if c.traded else "NO", c.skip_reason, c.remarks, len(c.legs),
                         c.adds, c.unwinds, c.orders, c.max_legs, fmt(c.gross_points),
                         fmt(c.gross_pnl), fmt(c.costs), fmt(c.net_pnl), c.stale_prices,
                         c.adds_blocked, c.rolls, c.rolls_blocked, c.entry_offset,
-                        fmt(c.entry_balance)])
+                        fmt(c.entry_balance), c.hedge_ce, c.hedge_pe, fmt(c.hedge_cost),
+                        fmt(c.hedge_points)])
 
     with (res / f"{BASE_FILENAME}_{tag}_legs.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
@@ -821,24 +1007,31 @@ def write_outputs(args: argparse.Namespace, cycles: List[Cycle], logger: logging
                      "before that expiry. Never flat, never holds expiry-day gamma.")
     else:
         mode_desc = ("Intraday — enter 09:20, close all legs 15:20 same session."
+                 + (" **Expiry days only.**" if args.expiry_days_only else "")
                  if args.mode == "intraday" else
                  "Held to expiry — enter 09:20 the first session after the previous "
                  f"{args.expiry_type} expiry, "
                  "adjust through every session, close 15:20 on expiry day.")
 
     lines = [
-        f"# Adjusted ATM Straddle — Half-Trigger / 25% Add — NIFTY Weekly ({args.mode.upper()})",
+        f"# Adjusted {f'OTM {args.strangle_offset} Strangle' if args.strangle_offset else 'ATM Straddle'}"
+        f" — Half-Trigger / 25% Add — {args.index} Weekly ({args.mode.upper()})",
         "",
         "## Strategy",
         "",
         f"- Mode: {mode_desc}",
-        f"- Entry: sell 1 lot ATM straddle at `{args.entry_time}` (ATM = spot rounded to nearest 50)",
+        f"- Entry: sell {f'{args.qty} qty' if args.qty else '1 lot'} "
+        + (f"strangle — CE `{args.strangle_offset}` pts above and PE `{args.strangle_offset}` pts below "
+           "the centre strike" if args.strangle_offset else "ATM straddle")
+        + f" at `{args.entry_time}` (ATM = spot rounded to nearest {STRIKE_STEP})",
         f"- Balance filter: skip unless `min(CE,PE)/max(CE,PE) >= "
         f"{(1 - args.balance_max_diff) * 100:.0f}%` (CE/PE within {args.balance_max_diff * 100:.0f}%)",
         f"- Add trigger: weaker side total `<= {args.half_trigger_ratio * 100:.0f}%` of stronger side total",
         f"- Add size: new short on the weaker side targeting `{args.add_target_ratio * 100:.0f}%` of the "
         f"stronger side, accepted in band `{args.add_min_ratio * 100:.0f}%-{args.add_max_ratio * 100:.0f}%`",
-        f"- Add strike: strictly further OTM than every existing leg on that side",
+        ("- Add strike: strictly further OTM than every existing leg on that side"
+         if args.add_strike_rule == "beyond-legs" else
+         "- Add strike: any strike OTM against current spot that is not already held"),
         "- Adds repeat without limit; 3rd, 4th legs use the same rule" if not args.max_legs_per_side
         else (f"- Legs capped at `{args.max_legs_per_side}` per side. At the cap the strategy "
               f"ROLLS instead of adding: exit the cheapest leg on the weak side and re-sell so "
@@ -907,7 +1100,8 @@ def write_outputs(args: argparse.Namespace, cycles: List[Cycle], logger: logging
         "",
         "## Notes",
         "",
-        "- Options data: `NiftyOptions_2020_2026/Options` (1-minute bars). Spot for ATM: 5-minute index file.",
+        f"- Options data: `{args.options_dir.parent.name}/Options` (1-minute bars). "
+        "Spot for ATM: 5-minute index file.",
         "- Leg prices use the last traded bar at or before the check minute; "
         f"`stale_prices` in the cycle CSV counts how often a carried-forward bar was used "
         f"(total {sum(c.stale_prices for c in cycles)}).",
@@ -915,7 +1109,9 @@ def write_outputs(args: argparse.Namespace, cycles: List[Cycle], logger: logging
         "strikes are never selected on a stale quote.",
         "- Weekly expiry is taken from the options folder structure "
         "(Thursday to Aug 2025, Tuesday from Sep 2025, holiday-shifted).",
-        "- Intraday mode rolls to the next weekly on expiry day to avoid same-day-expiry pin behaviour.",
+        ("- On expiry day intraday mode trades the expiring contract (0 DTE)."
+         if args.expiry_day_contract == "same" else
+         "- Intraday mode rolls to the next weekly on expiry day to avoid same-day-expiry pin behaviour."),
         "",
         "## Files",
         "",
@@ -955,7 +1151,9 @@ def main() -> None:
     expiry_set = set(expiries)
 
     if args.mode == "intraday":
-        schedule = build_intraday_cycles(days, expiries, expiry_set)
+        schedule = build_intraday_cycles(days, expiries, expiry_set,
+                                         args.expiry_day_contract == "same",
+                                         args.expiry_days_only)
     elif args.mode == "daily":
         schedule = build_daily_cycles(days, expiries, expiry_set)
     elif args.mode == "roll":
@@ -977,8 +1175,8 @@ def main() -> None:
             logger.info("SKIP %s reason=%s %s", entry_date, cycle.skip_reason, cycle.remarks)
         if (i + 1) % 100 == 0:
             print(f"  ... {i + 1}/{len(schedule)} cycles", flush=True)
-        # keep the contract cache from growing without bound in expiry mode
-        if args.mode == "expiry" and len(engine.contract_cache) > 4000:
+        # keep the contract cache from growing without bound
+        if len(engine.contract_cache) > 4000:
             engine.contract_cache.clear()
 
     write_outputs(args, cycles, logger)

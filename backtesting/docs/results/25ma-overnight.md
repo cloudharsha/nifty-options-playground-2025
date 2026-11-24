@@ -18,6 +18,15 @@ Back to the [backtesting index](../../README.md).
 > were **not** re-run; they still carry the bug.
 
 
+> **Retested 2026-10-05 with direction controls** — see the
+> [retest report](../overnight-sma-short-retest-report.html). On 1,142 matched
+> nights the signal beats 98% of 1,000 random-direction runs at every strike,
+> and the inverted signal loses Rs 19.8L on ITM 200. The profit is directional,
+> not overnight decay. It is cost-fragile, though: 2 pts/order slippage halves
+> the CAGR and 3 pts erases it.
+> Script: [`run_overnight_short_retest_2020_2026.py`](../../python/25ma-overnight/run_overnight_short_retest_2020_2026.py),
+> results: [`results/25ma-overnight/retest/`](../../results/25ma-overnight/retest/).
+
 Capital Base is what the strategy actually needs, not a fixed reference - read the
 [index notes](../../README.md#reading-the-numbers) before comparing rows across families.
 

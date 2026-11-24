@@ -7,6 +7,9 @@
 !/README.md
 !/backtesting/
 
+# Local clone of the Kronos repo
+/Kronos/
+
 # Python build artifacts
 __pycache__/
 *.pyc
@@ -18,3 +21,10 @@ __pycache__/
 # Their _summary.md and the smaller trades CSVs are still tracked.
 backtesting/results/heads-tails/heads_tails_nifty_grid_long_daywise.csv
 backtesting/results/heads-tails/heads_tails_nifty_grid_daywise.csv
+
+# Per-trade dumps over 5 MB: regenerable from their scripts. The _summary.md
+# and the smaller CSVs of each family are still tracked.
+backtesting/results/fibonacci-spot/fibonacci_spot_15m_trades.csv
+backtesting/results/fibonacci-spot/fibonacci_spot_5m_trades.csv
+backtesting/results/futures-options-hybrid/futures_options_hybrid_overnight_trades.csv
+backtesting/results/futures-options-hybrid/futures_options_hybrid_supertrend_trades.csv

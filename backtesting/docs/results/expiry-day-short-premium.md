@@ -152,6 +152,82 @@ halves the sample and lowers the return. For strangles, balancing the two legs
 independently removes nearly every skip — but for the 100-wide strangle it lands
 in the same place as the fallback, so it is not doing much work.
 
+## Retest of the 80% straddle — fills, balance and CE vs PE
+
+The 80% per-leg stop, fallback row (Rs 8,47,574, 9.2% CAGR, Rs 73,667 drawdown) was
+rebuilt from the raw option and spot files with separately written code. It matches
+the committed day-wise file on **all 334 expiry days with zero difference**: same
+strikes, same exits, same net. No lookahead was found in the script: entry is the
+09:20 open, stops trigger on later 1-minute highs, exit is the 15:20 open.
+
+Data checks on the 331 traded days:
+
+- CE − PE against spot − strike at 09:20 is off by a median of −2.9 points, so the
+  spot and option timestamps line up. 44 days are off by more than 15 points, mostly
+  March–April 2020.
+- 7 of 662 legs have missing minute bars and 2 legs exit on the last bar before
+  15:20. Three 2026 expiry days (05-05, 05-12, 06-09) are skipped because the data
+  has no bars for the expiry day itself.
+- No stop triggers on the entry bar. 5 stops are gaps, all filled within 1% of the stop.
+
+### The result depends on how the stop fills
+
+The backtest fills a triggered stop at the stop price plus 0.50 pt slippage. The
+1-minute bar that triggers a stop trades a median 3.8% beyond it (12.5% at the 90th
+percentile). Same days, same strikes, different fill assumptions:
+
+| Fill assumption | Net P/L | CAGR | Max DD | Losing years |
+|---|---:|---:|---:|---|
+| At the stop price, 0.50 pt slippage (as reported) | Rs 8,47,574 | 9.21% | Rs 73,667 | none |
+| Slippage 1.00 pt per order | Rs 6,48,124 | 7.40% | Rs 80,704 | none |
+| Worse of stop price and trigger-bar close | Rs 6,32,903 | 7.26% | Rs 1,08,139 | 2025 |
+| Trigger-bar high (worst possible) | Rs 3,73,148 | 4.60% | Rs 1,57,517 | 2020, 2025 |
+| Trigger-bar high and 1.00 pt slippage | Rs 1,73,698 | 2.28% | Rs 1,87,090 | 2020, 2021, 2025 |
+
+It stays profitable under every assumption, but the reported row is the optimistic
+end. Statutory charges (STT, exchange fees, GST) are not modelled; at about
+Rs 150 more per day they take roughly Rs 50,000 off the total.
+
+### Balance at entry was not enforced in the fallback rows
+
+The filter asks for the cheaper leg to be at least 80% of the dearer one. The
+fallback takes the best available pair when nothing passes, which is 186 of 331 days:
+
+| Cheaper leg as % of dearer | Days | Net P/L | Avg/day | Win |
+|---|---:|---:|---:|---:|
+| 80–100% | 145 | Rs 7,55,862 | Rs 5,213 | 81% |
+| 70–80% | 94 | Rs 2,07,209 | Rs 2,204 | 51% |
+| 50–70% | 89 | −Rs 1,34,229 | −Rs 1,508 | 43% |
+| 30–50% | 3 | Rs 18,732 | Rs 6,244 | 67% |
+| below 30% | 0 | | | |
+
+The lowest ratio traded is 0.38. The balanced days carry the result and the
+50–70% days lose money as a group.
+
+Shifting the strike to improve the balance does not help. On the 57 days the
+search moved off ATM, the shifted strike made Rs 38,198 and the plain ATM strike
+would have made Rs 2,52,206, better in both halves of the sample. Alternatives at
+the same 80% stop:
+
+| Entry rule | Days | Net P/L | CAGR | Max DD |
+|---|---:|---:|---:|---:|
+| Search ±5 strikes, fallback to best pair (reported row) | 331 | Rs 8,47,574 | 9.21% | Rs 73,667 |
+| Plain ATM, no filter, no shifting | 331 | Rs 10,61,581 | 10.98% | Rs 76,098 |
+| Skip unless cheaper leg ≥ 70% of dearer | 239 | Rs 9,67,487 | 10.22% | Rs 62,223 |
+| Skip unless cheaper leg ≥ 80% of dearer | 145 | Rs 7,55,862 | 8.40% | Rs 60,810 |
+
+These thresholds were chosen after seeing the results, so treat the differences
+between rows as indicative. The safe reading is that the strike search adds
+nothing and a 70% rule costs little.
+
+### CE vs PE at entry
+
+At the traded strike the PE is dearer on 169 days (51.1%) and the CE on 162
+(48.9%); median premiums are CE 49.0 and PE 50.0. At the plain ATM strike the PE
+is dearer on 183 of 331 days (55.3%). Which leg is dearer is mostly decided by
+whether spot sits above or below the strike. Once that is removed, the PE is
+richer by a median 2.9 points, on 209 of 331 days.
+
 ## Premium-band strangle — selling Rs 5–10 at 10:00, one lot
 
 A different way to choose the strikes: instead of a fixed distance from ATM, sell

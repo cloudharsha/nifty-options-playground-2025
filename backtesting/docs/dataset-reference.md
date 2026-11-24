@@ -127,11 +127,13 @@ These are very low-liquidity contracts; most files will be header-only or near-e
 | Period | Weekly Expiry Day |
 |---|---|
 | Oct 4, 2024 – Jan 3, 2025 | **Friday** |
-| Jan 7, 2025 – present | **Tuesday** |
+| Jan 7, 2025 – Aug 26, 2025 | **Tuesday** |
+| Sep 4, 2025 – present | **Thursday** |
 
 - Holiday adjustments apply (expiry shifts to previous trading day).
 - Oct 31, 2024 (Thursday) and Nov 14, 2024 (Thursday) are holiday-adjusted expiries where the Friday was a market holiday.
-- From Jan 7, 2025 onward, **both Nifty and Sensex expire on Tuesday**, meaning they now share the same expiry day.
+- Nifty and Sensex do **not** share a regular expiry day: while Sensex expired on Tuesday (Jan–Aug 2025) Nifty expired on Thursday, and from Sep 2025 the two swapped (Nifty Tuesday, Sensex Thursday). Holiday shifts put both on the same day only on Oct 31, 2024 and Nov 14, 2024.
+- No Sensex folder exists for Oct 25, 2024 or between Mar 12 and Apr 23, 2026, seven Sensex expiries from May 7 to Jun 18, 2026 have no bars on expiry day, and the Apr 23, 2026 folder has no strikes near the money (highest strike 76,800, spot 77,867).
 
 ### Data Notes
 - BSE Sensex options had low liquidity in late 2024. Many files in Oct–Dec 2024 will be header-only (no trades).
@@ -147,7 +149,8 @@ These are very low-liquidity contracts; most files will be header-only or near-e
 2. **Expiry day filter:** If your strategy enters/exits on expiry day, make sure your date filter accounts for:
    - Thursday expiry (Nifty, pre-Sep 2025)
    - Friday expiry (Sensex, pre-Jan 2025)
-   - Tuesday expiry (both from their respective switch dates)
+   - Tuesday expiry (Sensex Jan–Aug 2025, Nifty from Sep 2025)
+   - Thursday expiry (Sensex from Sep 2025)
    - Holiday-shifted expiries (off by 1 day)
 
 3. **Empty file handling:** Always check that a CSV has data beyond the header before processing. Strategies that assume data exists will fail silently on empty files.
@@ -175,7 +178,8 @@ Nifty expiry:     Thursday  (Jan 2020 – Aug 2025)
 Sensex lot size:  10  (throughout Oct 2024+)
 
 Sensex expiry:    Friday    (Oct 2024 – Jan 3, 2025)
-                  Tuesday   (Jan 7, 2025 onwards)
+                  Tuesday   (Jan 7, 2025 – Aug 26, 2025)
+                  Thursday  (Sep 4, 2025 onwards)
 
 Strike intervals: Nifty = 50 pts | Sensex = 100 pts
 ```
