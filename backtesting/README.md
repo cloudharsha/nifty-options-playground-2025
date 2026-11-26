@@ -44,6 +44,7 @@ rather than the exploration.
 | [Call Ladder 1×3×2](docs/results/call-ladder-132.md) | Weekly +1/−3/+2 CE at ATM+200/400/600, 4 sessions before expiry, ±Rs 1,000 exit, holiday-week fallback | 3 |
 | [Fibonacci Spot](docs/results/fibonacci-spot.md) | Fib retracement entries on first-hour and previous-day swings, 72-combo stop/target grid, NIFTY points only | 4 |
 | [Futures + Options Hybrids](docs/results/futures-options-hybrid.md) | Synthetic future with protective put, covered call/collar, and Supertrend with option hedge | 3 |
+| [VIX Playbook](docs/results/vix-playbook.md) | Every strategy by India VIX band, plus a VIX-switched combined book (walk-forward); browsable local site | 8 |
 | [Heads & Tails](docs/results/heads-tails.md) | Random-entry controls | 3 |
 | [Directional & Signal Studies](docs/results/directional-studies.md) | Underlying-only signal tests | 9 |
 

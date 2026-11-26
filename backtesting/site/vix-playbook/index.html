@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIX Playbook</title>
+<meta name="description" content="Which NIFTY option strategy to run at which India VIX level, how to switch, and the backtest evidence.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232a78d6'/%3E%3Cpath d='M6 22 L12 14 L17 18 L26 8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#/">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7"/><path d="M6 22 L12 14 L17 18 L26 8"/></svg>
+      VIX Playbook
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/">Home</a>
+      <a href="#/playbook">VIX map</a>
+      <a href="#/switching">Switching</a>
+      <a href="#/combined">Combined results</a>
+      <a href="#/no-monitoring">No-monitoring</a>
+      <a href="#/strategies">Strategies</a>
+      <a href="#/method">Method</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Toggle colour theme">◐</button>
+  </div>
+</header>
+<main id="app" class="wrap" tabindex="-1"></main>
+<footer class="foot wrap">
+  Generated from the repo's own backtest results by <code>backtesting/python/vix-playbook/build_vix_playbook.py</code>.
+  Research only — not investment advice. Fills are assumed at recorded prices.
+</footer>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
