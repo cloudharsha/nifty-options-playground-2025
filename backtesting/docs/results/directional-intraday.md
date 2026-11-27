@@ -150,6 +150,40 @@ Per the pre-registered rule, no parameter sweeps were run: nothing survived the
 default configuration, and sweeping a dead strategy until a cell looks good is
 how curve fits are manufactured.
 
+## Late-day momentum — the first signal here with a spot edge
+
+Script: [`run_late_day_momentum_2020_2026.py`](../../python/directional-intraday/run_late_day_momentum_2020_2026.py)
+(`--index NIFTY|SENSEX`), prompted by the [market-character](market-character.md)
+study. On non-expiry days (no NIFTY or SENSEX expiry), if spot moved at least X%
+between the 09:15 open and 14:30, trade that direction from 14:30 to 15:25. 1 lot.
+Full statutory costs including futures STT by era (0.05% from Apr 2026), plus
+0.5 pt slippage per fill. Each cell is also run faded as a control. Summaries:
+[NIFTY](../../results/directional-intraday/late_day_momentum_nifty_2020_2026_summary.md),
+[SENSEX](../../results/directional-intraday/late_day_momentum_sensex_2024_2026_summary.md).
+
+| NIFTY, move ≥ 0.6%, prior VIX ≥ 16 | Trades | Net P/L | Max DD | Mean net bps | t | Losing years |
+|---|---:|---:|---:|---:|---:|---:|
+| Futures (spot proxy) | 239 | Rs 1,52,610 | Rs 29,926 | +7.42 | 2.3 | 0/7 |
+| Synthetic future (ATM CE/PE) | 238 | Rs 1,19,549 | Rs 33,687 | +5.42 | 1.8 | 1/7 |
+| Long ATM option | 238 | Rs 18,605 | Rs 26,078 | +0.52 | 0.3 | 1/7 |
+| Futures, faded (control) | 239 | — | — | −13.69 | — | — |
+| Futures, walk-forward 2021 on | 160 | Rs 78,839 | Rs 29,926 | +4.53 | 1.6 | 0/6 |
+
+- **The signal carries real information.** Follow beats fade by 13–22 bps in
+  every futures cell. The walk-forward settled on 0.6% and VIX 16 from 2020 data
+  alone and kept that choice every year.
+- **It is mostly an era result.** 201 of the 239 trades are from 2020–22. Since
+  2023 the gate lets through only 2–19 trades a year, worth roughly Rs 1.5k–13.5k
+  a year on 1 lot. Without the VIX gate, it lost in 2023 and 2024.
+- **Buying options does not express it.** The gross move is about 15–20 NIFTY
+  points. An ATM option keeps roughly half of that, and spread, slippage and time
+  decay take the rest. Only linear exposure (futures or synthetic) works.
+- **SENSEX is inconclusive.** It has 25 gated trades. The walk-forward found no
+  cell worth trading. 2026 synthetic was negative.
+- **This signal was found by looking at the same data.** The 14:30 split came out
+  of the market-character study over 2020–2026, so only the walk-forward row is
+  close to honest. Treat this as a candidate for paper trading, not as proven.
+
 ## Honest caveats
 
 - Costs are Rs 25/order plus 0.5 pt/order slippage on **both** columns, with spot

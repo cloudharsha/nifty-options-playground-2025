@@ -315,6 +315,67 @@ expiry day (2026-05-05, 2026-05-12, 2026-06-09) — a dataset gap, not a strateg
 decision. The script prices only the exact entry minute and never substitutes a
 stale quote.
 
+## Expiry-eve entry — sell at 15:20 the session before, hold through expiry
+
+Script: [`run_expiry_eve_straddle_2020_2026.py`](../../python/expiry-day-short-premium/run_expiry_eve_straddle_2020_2026.py)
+`--index NIFTY|SENSEX`. Same strike search, sizing and Rs 25 + 0.5 pt costs as
+the base straddle; per-leg resting stop; a gap past the stop fills at the 09:15
+open. The `base` variant reproduces the 09:20 totals exactly (NIFTY Rs 8,94,850,
+SENSEX Rs 2,34,135). Summaries:
+[NIFTY](../../results/expiry-day-short-premium/expiry_eve_straddle_nifty_2020_2026_summary.md),
+[SENSEX](../../results/expiry-day-short-premium/expiry_eve_straddle_sensex_2024_2026_summary.md).
+
+| Index | Variant | Stop | Trades | Net P/L | Max DD | Net/DD | Mean bps | Worst day |
+|---|---|---|---:|---:|---:|---:|---:|---:|
+| NIFTY | eve 15:20 → expiry 15:20 | 1.8x | 329 | Rs 11,89,387 | Rs 3,10,540 | 3.8 | +7.00 | −Rs 2,66,698 |
+| NIFTY | base 09:20 → 15:20 | 1.5x | 331 | Rs 8,94,850 | Rs 1,17,680 | 7.6 | +4.96 | −Rs 38,288 |
+| NIFTY | base 09:20 → 15:20 | 1.8x | 331 | Rs 8,47,574 | Rs 73,667 | 11.5 | +4.26 | −Rs 60,810 |
+| SENSEX | eve | 1.5x | 75 | Rs 7,50,671 | Rs 61,560 | 12.2 | +12.39 | −Rs 35,878 |
+| SENSEX | base | 1.5x | 76 | Rs 2,34,135 | Rs 86,185 | 2.7 | +3.82 | −Rs 47,075 |
+
+**NIFTY: more profit, far worse risk.** The eve trade earns more per share,
+but its drawdown is 3–4× the 09:20 trade's. Nine nights with an opening gap
+above 2% lose Rs 4.47L between them. A single night, 3 Feb 2026 (+4.9% gap,
+seen on SENSEX too), costs Rs 2.67L. That one night wipes out about 30 normal
+expiries and makes 2026 a losing year. A stop cannot protect a position while
+the market is closed. The best stop (1.8x) was also chosen in-sample.
+
+**The expiry night is the best night, but not a separate edge.** Running the
+same trade on every other night, NIFTY earns +3.1 bps per night against +5.3 on
+the eve (1.5x stop). The eve sits at the top of a modest theta curve.
+
+**SENSEX looks much better, but it has not met a big gap yet.** 75 trades over
+about 1.5 years, with only one night gapping more than 1%. 3 Feb 2026 was a NIFTY
+expiry, not a SENSEX one. Treat it as unproven until it has lived through a
+large overnight gap.
+
+Not tested: hedging the eve trade with far-OTM wings to cap the gap loss.
+
+## Day before expiry (DTE 1) — intraday straddle
+
+Script: [`run_pre_expiry_straddle_2020_2026.py`](../../python/expiry-day-short-premium/run_pre_expiry_straddle_2020_2026.py)
+`--index NIFTY|SENSEX --dte 1`. This is the same trade as the expiry-day
+straddle, one session earlier: entry at 09:20 / 10:30 / 12:00, per-leg stop
+1.3x–2.0x or none, exit at 15:20. Run with `--dte 0`, it reproduces the
+expiry-day totals exactly. Summaries:
+[NIFTY](../../results/expiry-day-short-premium/pre_expiry_straddle_dte1_nifty_2020_2026_summary.md),
+[SENSEX](../../results/expiry-day-short-premium/pre_expiry_straddle_dte1_sensex_2024_2026_summary.md).
+
+| Index | Cell | Trades | Net P/L | Max DD | Mean bps | t | Losing years |
+|---|---|---:|---:|---:|---:|---:|---:|
+| NIFTY | 09:20 / 1.5x (the expiry-day rule) | 330 | Rs 2,61,509 | Rs 3,08,945 | +2.38 | 2.0 | 3/7 (2023–25) |
+| NIFTY | 12:00 / 1.3x (best cell) | 329 | Rs 4,69,713 | Rs 52,980 | +2.63 | 2.8 | 0/7 |
+| NIFTY | walk-forward pick, 2021 on | 276 | Rs 11,617 | Rs 2,94,437 | +0.17 | 0.1 | 4/6 |
+| SENSEX | 09:20 / 1.5x | 78 | Rs 36,340 | Rs 95,840 | +0.51 | 0.2 | 1/3 |
+
+**No usable edge.** On NIFTY the expiry-day rule makes money in 2020–22 and
+then loses in 2023, 2024 and 2025. Its drawdown is larger than its profit. The
+walk-forward book, which picks its settings using only earlier years, ends up
+roughly flat. The 12:00 / 1.3x cell looks clean on its own. But it sits among
+losing neighbours (12:00 with a 1.8x stop loses in all 7 years), and the
+walk-forward never chose it. It is one good cell out of 15, not a rule. SENSEX
+is noise at every setting. Expiry day remains the only intraday day with an edge.
+
 ## Honest caveats
 
 - **Peak margin is Rs 11.1L for ~300 quantity**, modelled at 10% of contract

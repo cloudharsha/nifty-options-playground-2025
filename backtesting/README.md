@@ -44,8 +44,11 @@ rather than the exploration.
 | [Call Ladder 1×3×2](docs/results/call-ladder-132.md) | Weekly +1/−3/+2 CE at ATM+200/400/600, 4 sessions before expiry, ±Rs 1,000 exit, holiday-week fallback | 3 |
 | [Fibonacci Spot](docs/results/fibonacci-spot.md) | Fib retracement entries on first-hour and previous-day swings, 72-combo stop/target grid, NIFTY points only | 4 |
 | [Futures + Options Hybrids](docs/results/futures-options-hybrid.md) | Synthetic future with protective put, covered call/collar, and Supertrend with option hedge | 3 |
+| [Equity Trend Swing](docs/results/equity-trend-swing.md) | 217 F&O stocks, 1 year: daily Supertrend trend + 1h Supertrend flip or Fibonacci pullback, 1 futures lot, vs random entries | 1 |
+| [Equity Chart Patterns](docs/results/equity-chart-patterns.md) | Flag & pole breakouts on F&O stocks (1h, 15m); monthly-ATH + daily-RSI-dip + flag / cup-and-handle on daily 2012–2026; full Trend Pattern draft with indices, commodities, ATR stop and risk sizing | 6 |
+| [Market Character](docs/results/market-character.md) | Descriptive: VIX vs realised vol, gap fills, trend/reversal days, late-day follow-through, by year and recent months; no trades | 2 |
 | [VIX Playbook](docs/results/vix-playbook.md) | Every strategy by India VIX band, plus a VIX-switched combined book (walk-forward); browsable local site | 8 |
-| [Heads & Tails](docs/results/heads-tails.md) | Random-entry controls | 3 |
+| [Heads & Tails](docs/results/heads-tails.md) | Random-entry controls, plus the same rules on non-expiry days only | 4 |
 | [Directional & Signal Studies](docs/results/directional-studies.md) | Underlying-only signal tests | 9 |
 
 ### Headline six-year runs

@@ -28,3 +28,5 @@ backtesting/results/fibonacci-spot/fibonacci_spot_15m_trades.csv
 backtesting/results/fibonacci-spot/fibonacci_spot_5m_trades.csv
 backtesting/results/futures-options-hybrid/futures_options_hybrid_overnight_trades.csv
 backtesting/results/futures-options-hybrid/futures_options_hybrid_supertrend_trades.csv
+backtesting/results/equity-chart-patterns/flag_pole_1h_trades.csv
+backtesting/results/equity-chart-patterns/flag_pole_1h_optimistic_trades.csv
