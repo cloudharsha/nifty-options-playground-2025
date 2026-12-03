@@ -6,9 +6,12 @@ Write-up: [`docs/results/youtube-strategies.md`](../../docs/results/youtube-stra
 | Folder | Video |
 |---|---|
 | [`prsundar-long-dated-ratios/`](prsundar-long-dated-ratios/) | [P R Sundar, "Some OPTIONS Strategies"](https://www.youtube.com/watch?v=UUeXEgZIykk) |
+| [`blaze-butterfly/`](blaze-butterfly/) | [Sourabh Sisodiya with Kundan, "The Zero-Adjustment Options Strategy Explained"](https://www.youtube.com/watch?v=B0wkNECz3K8) |
 
 [`tested_videos.csv`](tested_videos.csv) lists every video already examined (tested, not testable, or
 rules not disclosed), so the same video is not processed twice.
 
 File names: `prsundar_<structure>_dte<N>_<bull|trend>[_bsleg][_pt<frac>]_slip<pts>_{summary.md,trades.csv,legs.csv,equity.csv}`;
 `_equity.csv` is the daily mark-to-market book used for max drawdown.
+
+Blaze Butterfly: `blaze_fly_<start>_<end>_wd<entry weekday>_<entry time>_m<margin %>_slip<pts>[_<tag>]_{summary.md,trades.csv}`.
