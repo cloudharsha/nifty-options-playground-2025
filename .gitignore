@@ -30,3 +30,4 @@ backtesting/results/futures-options-hybrid/futures_options_hybrid_overnight_trad
 backtesting/results/futures-options-hybrid/futures_options_hybrid_supertrend_trades.csv
 backtesting/results/equity-chart-patterns/flag_pole_1h_trades.csv
 backtesting/results/equity-chart-patterns/flag_pole_1h_optimistic_trades.csv
+backtesting/results/equity-chart-patterns/chartink_screeners_trades.csv

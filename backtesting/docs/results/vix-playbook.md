@@ -49,3 +49,24 @@ The VIX veto rule changes almost nothing for these books, because no band shows 
 - **Era confound:** 351 of the 392 days with VIX >= 20 fall in 2020-22.
 - **Small samples:** expiry-only strategies have about 30-60 trades per band.
 - **Capital:** the daily adjusted straddle's Rs 3L base understates the real margin for 300 qty.
+
+## What suits Mondays, Wednesdays and Fridays (Nov 2026)
+
+Script: `python/vix-playbook/weekday_dte_map.py`. It reads existing result CSVs
+and buckets every session by days to its index's weekly expiry, then maps the
+buckets to today's calendar: NIFTY expires Tue and SENSEX Thu, so Mon = NIFTY
+DTE 1, Wed = NIFTY DTE 4 / SENSEX DTE 1, and Fri = NIFTY DTE 2. Output:
+`results/vix-playbook/weekday_dte_map_summary.md`.
+
+- **Only expiry day has a clear edge.** Every short straddle earns +4.5 to +6.8
+  bps on DTE 0 (t ≈ 3.2–3.7), and that day is already in the live plan.
+- **Monday (NIFTY DTE 1) is the only free day that leans positive.** Straddles earn
+  +1.5 to +2.1 bps (t 1.1–1.7, positive in only 3–5 of 7 years). That is about
+  Rs 230–330 a session at 1 lot today, or roughly Rs 12–16k a year.
+- **Wednesday has nothing.** NIFTY DTE 4 is about zero, and SENSEX DTE 1 earns
+  +0.6 bps (t 0.3).
+- **Friday (NIFTY DTE 2) is negative** for plain straddles: −2.1 to 0 bps. Only the
+  adjusted straddle is above zero (+1.2, t 1.0), and that is at 300 qty.
+- The directional intraday option trades (ORB, prev-day breakout, gap) and the
+  ±800 strangle have no positive DTE bucket worth trading. The coin flip on
+  Mon/Wed/Fri is in `docs/results/heads-tails.md`.

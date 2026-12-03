@@ -1,0 +1,83 @@
+expiry,status,skip_reason,direction,entry_date,exit_date,exit_reason,forward,atm,lot_size,legs,net_credit_pts,max_profit_rs,gross_pnl,costs,net_pnl,return_on_margin_pct,fallback_strikes,bs_legs
+2020-01-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-02-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-03-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-04-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-05-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-06-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-07-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-08-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-09-24,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-10-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-11-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2020-12-31,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-01-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-02-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-03-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-04-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-05-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-06-24,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-07-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-08-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-09-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2021-10-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2021-11-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2021-12-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-01-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-02-24,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-03-31,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-04-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-05-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-06-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-07-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-08-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-09-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-10-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-11-24,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2022-12-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-01-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-02-23,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-03-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-04-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-05-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-06-29,SKIPPED,no expiry-day bars,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-07-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-08-31,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-09-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-10-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-11-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2023-12-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2024-01-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2024-02-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2024-03-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2024-04-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,50,,0.00,0,0.00,0.00,0.00,,0,0
+2024-05-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-06-27,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-07-25,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-08-29,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-09-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-10-31,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,25,,0.00,0,0.00,0.00,0.00,,0,0
+2024-11-28,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2024-12-26,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-01-30,SKIPPED,legs unpriced at entry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-02-27,SKIPPED,legs unpriced at entry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-03-27,SKIPPED,legs unpriced at entry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-04-30,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-05-29,TRADED,,bull,2025-03-20,2025-05-29,EXPIRY,23342.8,23500,75,+1x23500PE@549.00>0.05 -2x22500PE@215.00>0.10 -2x21500PE@81.84>0.15 -2x20500PE@34.60>0.10,113.88,83541,8492.25,277.46,8214.79,2.05,0,0
+2025-06-26,TRADED,,bull,2025-04-17,2025-06-26,EXPIRY,23620.0,23500,75,+1x23500PE@535.54>0.05 -2x22500PE@257.64>0.05 -2x21500PE@121.90>0.05 -2x20500PE@64.34>0.10,352.22,101416,26390.25,300.86,26089.39,6.52,0,0
+2025-07-31,TRADED,,bull,2025-05-26,2025-07-31,EXPIRY,25275.7,25500,75,+1x25500PE@774.10>733.35 -2x24500PE@378.65>0.05 -2x23500PE@175.25>0.10 -2x22500PE@82.30>0.05,498.30,112372,92343.75,427.41,91916.34,22.98,0,0
+2025-08-28,SKIPPED,legs unpriced at entry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-09-30,SKIPPED,legs unpriced at entry,,,,,0.0,0,75,,0.00,0,0.00,0.00,0.00,,0,0
+2025-10-28,TRADED,,bull,2025-08-20,2025-10-28,EXPIRY,25289.1,25500,75,+1x25500PE@575.50>0.05 -2x24500PE@203.30>0.05 -2x23500PE@67.95>0.05 -2x22600PE@31.50>0.05,30.00,77250,2231.25,272.24,1959.01,0.49,1,0
+2025-11-25,TRADED,,bull,2025-09-18,2025-11-25,EXPIRY,25754.5,26000,75,+1x26000PE@559.05>115.05 -2x25000PE@184.95>0.05 -2x24000PE@61.60>0.05 -2x23000PE@32.20>0.05,-1.55,74884,8490.00,278.80,8211.20,2.05,0,0
+2025-12-30,TRADED,,bull,2025-10-23,2025-12-30,EXPIRY,26447.3,26500,75,+1x26500PE@512.95>561.04 -2x25500PE@201.90>0.05 -2x24500PE@76.15>0.05 -2x23500PE@39.29>0.05,121.73,84130,51185.25,332.77,50852.48,12.71,0,0
+2026-01-27,SKIPPED,legs unpriced at entry,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-02-24,SKIPPED,legs unpriced at entry,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-03-24,SKIPPED,contracts not listed 70d before expiry,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-04-28,SKIPPED,legs unpriced at entry,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-05-26,SKIPPED,legs unpriced at entry,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-06-30,SKIPPED,no expiry-day bars,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-07-28,SKIPPED,no expiry-day bars,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-08-25,SKIPPED,no expiry-day bars,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-09-29,SKIPPED,no expiry-day bars,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0
+2026-12-29,SKIPPED,no expiry-day bars,,,,,0.0,0,65,,0.00,0,0.00,0.00,0.00,,0,0

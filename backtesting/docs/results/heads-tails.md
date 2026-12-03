@@ -72,3 +72,33 @@ on the flat model, and that difference wipes out the flat-cost profit.
 Verdict: on non-expiry days this is a coin flip that costs money at 1 lot. Most of
 the original's appeal came from expiry days and from the 4–12 lot sizing that
 dilutes fixed costs.
+
+## Mondays, Wednesdays and Fridays only (Nov 2026)
+
+Script: [`run_heads_tails_mwf_2020_2026.py`](../../python/heads-tails/run_heads_tails_mwf_2020_2026.py).
+Summary: [heads_tails_mwf_nifty_2020_2026_summary.md](../../results/heads-tails/heads_tails_mwf_nifty_2020_2026_summary.md).
+
+Same mechanics: coin flip at 09:30, sell one ATM leg, stop; if stopped before
+noon, sell the other leg at 12:00; out at 15:20. Only Mon/Wed/Fri: 942 sessions,
+Jan 2020 – Jun 2026, of which 912 are plain days. 1 NIFTY lot by era, full
+statutory costs, 0.5 pt per fill. 20 coin-flip seeds; Rs 2.5L base.
+
+| Cell (seed mean of 20) | Net | Seed range | Seeds > 0 | Max DD | t |
+|---|---:|---|---:|---:|---:|
+| SL 20% / T 50% / re-entry (original) | −Rs 6,043 | −Rs 1.56L … Rs 1.00L | 9 | Rs 96,275 | +0.2 |
+| SL 30% / no target / re-entry | Rs 62,148 | −Rs 72,950 … Rs 1.87L | 16 | Rs 1,10,512 | +1.0 |
+| SL 40% / no target / re-entry (best of 16) | Rs 93,126 | −Rs 89,418 … Rs 2.51L | 18 | Rs 95,551 | +0.9 |
+
+- **Still a coin flip.** The best cell makes about Rs 14k a year on Rs 2.5L
+  (about 5.7%) with a Rs 95k (38%) drawdown and t ≈ 0.9. It was picked from 16
+  cells. 2023 and 2024 lose on the seed mean.
+- **The day before expiry carries it.** DTE 1 earns +1.97 bps a session, against
+  −0.14 at DTE 3. That makes Wednesday the good day while NIFTY expired on Thursday
+  (+1.75 bps) and Monday the good day after the Sep 2025 move to Tuesday
+  (+2.88 bps, only 38 sessions). Fixed weekdays mix these eras.
+- Without a NIFTY or SENSEX expiry (912 sessions), the best cell averages Rs 1.05L
+  with a Rs 84k drawdown.
+
+Verdict: dropping Tue/Thu does not turn the coin flip into an edge. If anything is
+worth testing further, it is "the session before NIFTY expiry" (DTE 1),
+whatever weekday that falls on, not a fixed set of weekdays.

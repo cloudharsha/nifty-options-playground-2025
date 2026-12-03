@@ -40,13 +40,14 @@ rather than the exploration.
 | [Human-Compatible](docs/results/combined-human.md) | 15-minute checks and GTT orders instead of constant monitoring | 3 |
 | [Expiry-Day Short Premium](docs/results/expiry-day-short-premium.md) | Straddle vs strangles sold on expiry day, per-leg stop swept 50-100%, plus a premium-band variant; live plan at 1 lot (NIFTY + SENSEX, Rs 2.5L): entry times, leg outcomes, stop timing, profit-booking targets | 12 |
 | [Intraday Signal Options](docs/results/intraday-signal-options.md) | Every day: 3-candle pattern, first 5m candle, move-from-open at 10:00/12:00 → sell or buy one ATM option, stop/target grid; noon continuation is the only survivor | 22 |
+| [YouTube Strategies](docs/results/youtube-strategies.md) | Strategies from YouTube videos, rules taken from transcript + frames. P R Sundar long-dated NIFTY ratios: 1x2x2x2 put ladder ~70 days out and synthetic long + 2 short calls, Nov 2024–May 2026 only, plus a spot-path crash stress | 13 |
 | [Directional Intraday](docs/results/directional-intraday.md) | Gap fade/follow, opening range, previous-day levels — signal on spot vs the same signal as a long option | 4 |
 | [Short Strangle 800](docs/results/short-strangle-800.md) | Daily 09:45 strangle 800 pts OTM, 2× per-leg stop, out at 15:15 — slippage sweep | 3 |
 | [Call Ladder 1×3×2](docs/results/call-ladder-132.md) | Weekly +1/−3/+2 CE at ATM+200/400/600, 4 sessions before expiry, ±Rs 1,000 exit, holiday-week fallback | 3 |
 | [Fibonacci Spot](docs/results/fibonacci-spot.md) | Fib retracement entries on first-hour and previous-day swings, 72-combo stop/target grid, NIFTY points only | 4 |
 | [Futures + Options Hybrids](docs/results/futures-options-hybrid.md) | Synthetic future with protective put, covered call/collar, and Supertrend with option hedge | 3 |
 | [Equity Trend Swing](docs/results/equity-trend-swing.md) | 217 F&O stocks, 1 year: daily Supertrend trend + 1h Supertrend flip or Fibonacci pullback, 1 futures lot, vs random entries | 1 |
-| [Equity Chart Patterns](docs/results/equity-chart-patterns.md) | Flag & pole breakouts on F&O stocks (1h, 15m); monthly-ATH + daily-RSI-dip + flag / cup-and-handle on daily 2012–2026; full Trend Pattern draft with indices, commodities, ATR stop and risk sizing | 6 |
+| [Equity Chart Patterns](docs/results/equity-chart-patterns.md) | Flag & pole breakouts on F&O stocks (1h, 15m); monthly-ATH + daily-RSI-dip + flag / cup-and-handle on daily 2012–2026; full Trend Pattern draft with indices, commodities, ATR stop and risk sizing; Chartink short-term breakout + monthly uptrend; 28 Chartink bullish screeners vs random control | 8 |
 | [Market Character](docs/results/market-character.md) | Descriptive: VIX vs realised vol, gap fills, trend/reversal days, late-day follow-through, by year and recent months; no trades | 2 |
 | [VIX Playbook](docs/results/vix-playbook.md) | Every strategy by India VIX band, plus a VIX-switched combined book (walk-forward); browsable local site | 8 |
 | [Heads & Tails](docs/results/heads-tails.md) | Random-entry controls, plus the same rules on non-expiry days only | 4 |
