@@ -20,6 +20,8 @@ All rows in the table below are ~300 quantity on the same 334 expiry days, so th
 peak margin is effectively identical (Rs 11.1L) and the columns are directly
 comparable. The [premium-band strangle](#premium-band-strangle--selling-rs-510-at-1000-one-lot)
 further down is **one lot** on Rs 2.56L, and is not comparable to these rows.
+The user's **live plan** (1 lot NIFTY + SENSEX on one Rs 2.5L base) has its own
+section: [Live plan at one lot](#live-plan-at-one-lot--nifty-65--sensex-20-on-rs-25l).
 
 | Status | Period | Test | Result | Capital Base | Net P/L | CAGR / Return | Max DD | Summary | Remarks |
 |---|---|---|---:|---:|---:|---:|---:|---|---|
@@ -375,6 +377,74 @@ roughly flat. The 12:00 / 1.3x cell looks clean on its own. But it sits among
 losing neighbours (12:00 with a 1.8x stop loses in all 7 years), and the
 walk-forward never chose it. It is one good cell out of 15, not a rule. SENSEX
 is noise at every setting. Expiry day remains the only intraday day with an edge.
+
+## Live plan at one lot — NIFTY 65 + SENSEX 20 on Rs 2.5L
+
+The plan being traded live (Dec 2026): ATM straddle on each weekly expiry, NIFTY
+(Tue) + SENSEX (Thu), per-leg stop at **1.5x** premium (a 50% loss on the leg),
+exit 15:20, 1 lot each (65 / 20 qty), one shared Rs 2.5L. On a day both expire,
+NIFTY only. Same entry rule as the sweep (±5 strike search, 20% balance, best
+pair as fallback). Costs Rs 25/order + 0.5 pt slippage; statutory charges are in
+the separate PDF report in Google Drive, not here.
+
+Script: [`run_expiry_straddle_live_plan.py`](../../python/expiry-day-short-premium/run_expiry_straddle_live_plan.py)
+(no arguments needed; reproduces the q65/q20 sweep totals exactly).
+[Summary](../../results/expiry-day-short-premium/expiry_straddle_live_plan_summary.md) ·
+daywise CSV has per-leg stop minutes; `_targets.csv` has the basket-target variants.
+
+| Entry | Days | Win % | Net P/L | CAGR (simple/yr) | Max DD | Longest losing run | Best / worst day |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **09:20** | 405 | 70.4% | **Rs 2,01,227** | 9.6% (12.5%) | **Rs 27,769** | 4 (−Rs 15,805) | Rs 16,329 / −Rs 9,495 |
+| 09:45 | 405 | 71.9% | Rs 1,16,238 | 6.1% | Rs 35,568 | 4 | |
+| 10:00 | 405 | 70.4% | Rs 97,653 | 5.2% | Rs 26,695 | 4 | SENSEX alone −Rs 3,673 |
+| 10:30 | 405 | 69.9% | Rs 1,25,200 | 6.5% | Rs 38,674 | 4 | |
+| 12:00 | 405 | 69.4% | Rs 1,45,250 | 7.4% | **Rs 15,933** | 4 | Rs 8,652 / −Rs 5,573 |
+
+Since SENSEX starts (Oct 2024 – Jun 2026) the 09:20 book made Rs 1,03,135 (22.6%
+CAGR, DD Rs 22,717) — a strong late 2024, not a run rate; plan on ~10–12%/yr.
+
+**Skipped days are data gaps only** (NIFTY 3, SENSEX 8, all 2026): the balance
+fallback never skips, but ~186 of 331 NIFTY days trade a pair that fails the 20%
+test.
+
+**Leg outcomes at 09:20 (Combined):**
+
+| Legs stopped | Days | Net P/L | Avg/day | Win % |
+|---|---:|---:|---:|---:|
+| None | 31 (8%) | Rs 2,32,617 | Rs 7,504 | 100% |
+| One | 275 (68%) | Rs 3,62,023 | Rs 1,316 | 92% |
+| Both | 99 (24%) | −Rs 3,93,413 | −Rs 3,974 | 0% |
+
+The one-stop days are the engine (surviving leg decays to ~0); both-stop days
+cancel them. SENSEX stops both legs on 32% of days vs NIFTY 23%.
+
+**Stops come early.** First stop of the day at 09:20 entry: 56% of days within
+30 min, 13% at 30–60, 8% at 60–90, ~12% after 11:20, 8% never. SENSEX is faster
+(66% within 30 min). On every both-stop day the first stop came within 90 min
+(median 16); the second came much later (median 145 min). Entering later does
+not escape this — the first 30 minutes after *any* entry is when most stops hit,
+and later entries collect less premium (see the entry table).
+
+**Profit booking hurts at every level**, whether the basket target is always on
+or only active until the first stop (pre_stop):
+
+| Target | Any time | Pre-stop only |
+|---:|---:|---:|
+| none | Rs 2,01,227 | Rs 2,01,227 |
+| 20% | Rs 45,732 | Rs 74,608 |
+| 40% | Rs 1,06,200 | Rs 1,07,971 |
+| 50% | Rs 1,34,078 | Rs 1,34,078 |
+| 60% | Rs 1,55,137 | Rs 1,55,137 |
+
+A 1.5x stop caps a one-sided day at ~25% of premium (lose 0.5 on one leg, keep up
+to 1.0 on the other), so a 40–50% basket is reached almost only on no-stop days —
+the best days, capped at ~Rs 4,500 instead of ~Rs 7,500. Max DD does not move:
+both-stop days never reach the target before the first stop.
+
+**Still open:** move the surviving leg's stop to cost after the first stop; a
+stop holiday for the first 15–30 min; wider PE / tighter CE (expiry days lean
+down — selling CE alone beat PE alone, see
+[intraday signal options](intraday-signal-options.md)).
 
 ## Honest caveats
 

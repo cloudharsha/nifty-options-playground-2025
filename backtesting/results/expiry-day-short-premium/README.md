@@ -78,5 +78,20 @@ everything collected, and the entire result sits inside the slippage assumption:
 at zero slippage the same trades net Rs 45,909. See the
 [index doc](../../docs/results/expiry-day-short-premium.md#premium-band-strangle--selling-rs-510-at-1000-one-lot).
 
+## The live-plan run (1 lot, NIFTY + SENSEX)
+
+`expiry_straddle_live_plan_*` is the plan actually traded: 1.5x per-leg stop,
+exit 15:20, NIFTY 65 + SENSEX 20 qty on one Rs 2.5L base (NIFTY only when both
+expire the same day), entries 09:20 / 09:45 / 10:00 / 10:30 / 12:00.
+
+| File | Contents |
+|---|---|
+| `_summary.md` | Entry-time table, leg outcomes (0/1/2 legs stopped), first-stop timing, basket-target table |
+| `_daywise.csv` | One row per index × expiry day × entry; `ce_stop_min` / `pe_stop_min` = minutes after entry each leg stopped (blank = not stopped), `legs_stopped`, `net` |
+| `_targets.csv` | 09:20 only; `mode` `any_time` / `pre_stop` basket targets 20–60%, `exit` = `basket_tgt` or `day_close` |
+
+Headline at 09:20: Rs 2,01,227, DD Rs 27,769, 70.4% win, longest losing run 4.
+The `_q65` / `_q20` entry-target sweep files are the per-index source it validates against.
+
 Produced by [`../../python/expiry-day-short-premium/`](../../python/expiry-day-short-premium/).
 Indexed in [expiry-day-short-premium.md](../../docs/results/expiry-day-short-premium.md).
